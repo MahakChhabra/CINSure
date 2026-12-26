@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { Bar, BarChart, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Result } from "../lib/validate";
 
@@ -18,9 +19,12 @@ function tally(rows: Result[], k: keyof Filters) {
   return [...m].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
 }
 
-export default function Insights({ rows, filters, set }: { rows: Result[]; filters: Filters; set: (f: Filters) => void }) {
+export default function Insights({ rows, filters, set }: {
+  rows: Result[]; filters: Filters; set: Dispatch<SetStateAction<Filters>>;
+}) {
   const companies = rows.filter(r => r.valid && r.kind === "Company");
-  const pick = (k: keyof Filters, v: string) => set({ ...filters, [k]: filters[k] === v ? "" : v });
+  const pick = (k: keyof Filters, v: string) =>
+    set(current => ({ ...current, [k]: current[k] === v ? "" : v }));
   const states = tally(companies, "state");
   const years = tally(companies, "year").sort((a, b) => +a.name - +b.name);
   const pie = (title: string, data: ReturnType<typeof tally>, k: keyof Filters) =>
@@ -36,7 +40,7 @@ export default function Insights({ rows, filters, set }: { rows: Result[]; filte
   return <div className="insights">
     <div className="actions">
       {KEYS.map(k => <select key={k} aria-label={`Filter by ${k}`} value={filters[k]}
-        onChange={e => set({ ...filters, [k]: e.target.value })}>
+        onChange={e => set(current => ({ ...current, [k]: e.target.value }))}>
         <option value="">All {{ state: "states", year: "years", kind: "kinds", listed: "listing" }[k]}</option>
         {tally(rows, k).map(d => <option key={d.name}>{d.name}</option>)}
       </select>)}

@@ -97,7 +97,6 @@ export default function Page() {
   const [text, setText] = useState("");
   const [results, setResults] = useState<Result[]>([]);
   const [error, setError] = useState("");
-  const [note, setNote] = useState("");
   const [run, setRun] = useState(0);
   const [filters, setFilters] = useState(NONE);
   const card = useRef<HTMLDivElement>(null);
@@ -118,7 +117,6 @@ export default function Page() {
 
   function submit(value = text) {
     const parsed = inputSchema.safeParse(value);
-    setNote("");
     setError(parsed.success ? "" : parsed.error.issues[0].message);
     setResults(parsed.success ? checkAll(value) : []);
     setRun(n => n + 1);
@@ -131,9 +129,9 @@ export default function Page() {
     setText(value);
     submit(value);
   }
-  function download() {
-    const url = URL.createObjectURL(new Blob([toCsv(results)], { type: "text/csv" }));
-    Object.assign(document.createElement("a"), { href: url, download: "cin-check.csv" }).click();
+  function downloadCsv(rows: Result[], filename: string) {
+    const url = URL.createObjectURL(new Blob([toCsv(rows)], { type: "text/csv" }));
+    Object.assign(document.createElement("a"), { href: url, download: filename }).click();
     URL.revokeObjectURL(url);
   }
   const valid = results.filter(r => r.valid), wrong = results.filter(r => !r.valid);
@@ -174,11 +172,9 @@ export default function Page() {
           <p><Count to={results.length} />checked</p><p><Count to={valid.length} />valid</p><p><Count to={wrong.length} />wrong</p>
         </div>
         <div className="actions">
-          <button className="link" onClick={download}>Download CSV</button>
-          {wrong.length > 0 && <button className="link" onClick={() =>
-            navigator.clipboard.writeText(wrong.map(r => r.value).join("\n"))
-              .then(() => setNote("Copied"), () => setNote("Could not copy"))}>Copy wrong numbers</button>}
-          <span role="status">{note}</span>
+          <button className="link" onClick={() => downloadCsv(results, "cin-check.csv")}>Download CSV</button>
+          {wrong.length > 0 && <button className="link"
+            onClick={() => downloadCsv(wrong, "wrong-cin-numbers.csv")}>Download wrong numbers CSV</button>}
         </div>
         <Insights rows={results} filters={filters} set={setFilters} />
         <Table title="Wrong numbers" rows={shown.filter(r => !r.valid)} />

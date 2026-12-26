@@ -2,7 +2,7 @@
 
 A web app for CAs, lawyers and business owners to check Indian company identifiers in bulk. Paste CINs, LLPINs or FCRNs, one per line, and see which are correctly formed, what each one says and exactly which characters are wrong.
 
-**Live site:** _add your Vercel link here_
+**Live site:** [https://cinsure-eta.vercel.app/]
 
 ## Features
 
